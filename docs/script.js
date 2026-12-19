@@ -127,10 +127,10 @@ function renderLifecycle(model, data) {
   section.dataset.state = model.state;
 
   if (model.lifePercent === null) {
-    fill.style.width = "0%";
+    fill.style.transform = "scaleX(0)";
     caption.textContent = "Remaining lifetime is unavailable.";
   } else {
-    fill.style.width = `${model.lifePercent}%`;
+    fill.style.transform = `scaleX(${model.lifePercent / 100})`;
     const days = Number.isFinite(data?.days_remaining) ? data.days_remaining : null;
     caption.textContent =
       days === null
@@ -172,17 +172,88 @@ function render(model, data) {
 }
 
 // The PFX download only exists after the first successful issuance; hide the
-// link when it is not (yet) published instead of leading to a 404 page.
+// link and curl snippet when it is not (yet) published instead of leading to 404.
 async function loadPfxAvailability() {
   const link = document.querySelector("[data-pfx-link]");
+  const command = document.querySelector("[data-pfx-command]");
   if (!link) {
     return;
   }
   try {
     const response = await fetch("./valoutils/localhost.pfx", { method: "HEAD" });
-    link.hidden = !response.ok;
+    const unavailable = !response.ok;
+    link.hidden = unavailable;
+    if (command) {
+      command.hidden = unavailable;
+    }
   } catch {
     link.hidden = true;
+    if (command) {
+      command.hidden = true;
+    }
+  }
+}
+
+function effectiveTheme() {
+  const explicit = document.documentElement.dataset.theme;
+  if (explicit === "light" || explicit === "dark") {
+    return explicit;
+  }
+  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+function initThemeToggle() {
+  const button = document.querySelector("[data-theme-toggle]");
+  const label = button?.querySelector("[data-theme-label]");
+  if (!button || !label) {
+    return;
+  }
+
+  const syncLabel = () => {
+    const current = effectiveTheme();
+    label.textContent = current === "dark" ? "Light" : "Dark";
+    button.setAttribute("aria-label", `Switch to ${current === "dark" ? "light" : "dark"} theme`);
+  };
+
+  syncLabel();
+  button.addEventListener("click", () => {
+    const root = document.documentElement;
+    const next = effectiveTheme() === "dark" ? "light" : "dark";
+    root.classList.add("theme-changing");
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem("valoutils-theme", next);
+    } catch {}
+    syncLabel();
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => root.classList.remove("theme-changing")),
+    );
+  });
+}
+
+function initCopyButtons() {
+  const buttons = document.querySelectorAll("[data-copy-target]");
+  for (const button of buttons) {
+    let resetTimer = 0;
+    button.addEventListener("click", async () => {
+      const target = button.dataset.copyTarget;
+      const source =
+        target === "fingerprint"
+          ? document.getElementById("fingerprint")
+          : document.querySelector("[data-curl-command]");
+      const text = source?.textContent?.trim();
+      if (!text || text === "Loading" || text === "Not available") {
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        clearTimeout(resetTimer);
+        button.dataset.copied = "true";
+        resetTimer = window.setTimeout(() => {
+          delete button.dataset.copied;
+        }, 1600);
+      } catch {}
+    });
   }
 }
 
@@ -203,5 +274,7 @@ async function loadStatus() {
 }
 
 if (typeof document !== "undefined") {
+  initThemeToggle();
+  initCopyButtons();
   void loadStatus();
 }

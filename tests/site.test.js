@@ -86,7 +86,11 @@ test("page contains every certificate field and accessible live status", async (
   assert.match(html, /aria-live=["']polite["']/);
   assert.match(html, /certificate\.pem/);
   assert.match(html, /data-lifecycle-fill/);
+  assert.match(html, /lifecycle-threshold/);
   assert.match(html, /data-pfx-link/);
+  assert.match(html, /data-theme-toggle/);
+  assert.match(html, /data-copy-target=["']fingerprint["']/);
+  assert.match(html, /data-copy-target=["']curl["']/);
   assert.match(html, /href=["']\.\/valoutils\/localhost\.pfx["']/);
 });
 
