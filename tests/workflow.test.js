@@ -4,9 +4,9 @@ import test from "node:test";
 
 const workflowUrl = new URL("../.github/workflows/certificate.yml", import.meta.url);
 
-test("workflow supports daily and manual threshold-aware runs", async () => {
+test("workflow supports weekly and manual threshold-aware runs", async () => {
   const yaml = await readFile(workflowUrl, "utf8");
-  assert.match(yaml, /cron:\s*["']23 4 \* \* \*["']/);
+  assert.match(yaml, /cron:\s*["']23 4 \* \* 1["']/);
   assert.match(yaml, /workflow_dispatch:/);
   assert.match(yaml, /force_renew:[\s\S]*default:\s*false/);
   assert.match(yaml, /scripts\/certificate\.sh/);
@@ -54,16 +54,19 @@ test("workflow commits only meaningful public certificate changes", async () => 
 
 test("workflow republishes the PFX and deploys the generated status", async () => {
   const yaml = await readFile(workflowUrl, "utf8");
-  assert.match(yaml, /PFX_URL:\s*https:\/\/windowsedd\.github\.io\/valoutils-certificate\/valoutils\/localhost\.pfx/);
+  assert.match(yaml, /PFX_RELEASE_TAG:\s*pfx-latest/);
+  assert.doesNotMatch(yaml, /windowsedd\.github\.io|curl\b/);
   assert.match(yaml, /Restore published PFX/);
   assert.match(
     yaml,
     /if \[\[ "\$\{\{ inputs\.force_renew \}\}" == "true" \]\] \\\n\s*\|\| \[\[ "\$\{\{ steps\.pfx\.outputs\.exists \}\}" != "true" \]\]; then\s*args\+=\(--force-renew\)/,
   );
-  assert.match(yaml, /curl[\s\S]*\$PFX_URL/);
+  assert.match(yaml, /gh release download "\$PFX_RELEASE_TAG"/);
   assert.match(yaml, /scripts\/check-pfx\.sh[\s\S]*\$DOMAIN/);
   assert.match(yaml, /Publish renewed PFX/);
   assert.match(yaml, /cp pfx-output\/\*\.pfx docs\/valoutils\/localhost\.pfx/);
+  assert.match(yaml, /gh release upload "\$PFX_RELEASE_TAG"/);
+  assert.match(yaml, /gh release create "\$PFX_RELEASE_TAG"/);
   assert.doesNotMatch(yaml, /PFX_AGE_RECIPIENT|\.pfx\.age|actions\/upload-artifact/);
   assert.doesNotMatch(yaml, /git add[^#\n]*localhost\.pfx/);
   assert.match(yaml, /actions\/configure-pages@v5/);

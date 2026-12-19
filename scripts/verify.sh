@@ -149,8 +149,8 @@ fi
 
 # 8. Workflow sanity.
 workflow="$BASE_DIR/.github/workflows/certificate.yml"
-run_check "Workflow has a non-round daily cron" \
-  grep -Eq 'cron: *["'"'"'][1-5]?[0-9] [1-5] \* \* \*["'"'"']' "$workflow"
+run_check "Workflow has a non-round weekly cron" \
+  grep -Eq 'cron: *["'"'"'][1-5]?[0-9] [1-5] \* \* [0-6]["'"'"']' "$workflow"
 run_check "Workflow calls scripts/certificate.sh" grep -q "scripts/certificate.sh" "$workflow"
 run_check "Workflow uses the Cloudflare token secret" \
   grep -q 'CF_API_TOKEN: *\${{ secrets.CF_API_TOKEN }}' "$workflow"

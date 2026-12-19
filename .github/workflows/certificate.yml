@@ -2,7 +2,7 @@ name: Certificate Status
 
 on:
   schedule:
-    - cron: "23 4 * * *"
+    - cron: "23 4 * * 1"
   workflow_dispatch:
     inputs:
       force_renew:
@@ -17,7 +17,7 @@ concurrency:
 
 env:
   DOMAIN: valoutils-localhost.windowsed.me
-  PFX_URL: https://windowsedd.github.io/valoutils-certificate/valoutils/localhost.pfx
+  PFX_RELEASE_TAG: pfx-latest
 
 jobs:
   certificate:
@@ -80,14 +80,17 @@ jobs:
 
       - name: Restore published PFX
         id: pfx
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p docs/valoutils
           pfx_tmp=$(mktemp)
           trap 'rm -f "$pfx_tmp"' EXIT
-          if curl --fail --silent --show-error --location --max-time 20 \
-              --max-filesize 1048576 \
-              --output "$pfx_tmp" "$PFX_URL" \
+          if gh release download "$PFX_RELEASE_TAG" \
+              --pattern localhost.pfx \
+              --output "$pfx_tmp" \
+              --clobber \
             && bash scripts/check-pfx.sh "$pfx_tmp" "$DOMAIN"; then
             mv "$pfx_tmp" docs/valoutils/localhost.pfx
             printf 'exists=true\n' >> "$GITHUB_OUTPUT"
@@ -114,11 +117,21 @@ jobs:
 
       - name: Publish renewed PFX
         if: hashFiles('pfx-output/*.pfx') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p docs/valoutils
           cp pfx-output/*.pfx docs/valoutils/localhost.pfx
           bash scripts/check-pfx.sh docs/valoutils/localhost.pfx "$DOMAIN"
+          if gh release view "$PFX_RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$PFX_RELEASE_TAG" docs/valoutils/localhost.pfx --clobber
+          else
+            gh release create "$PFX_RELEASE_TAG" docs/valoutils/localhost.pfx \
+              --title "Latest PFX" \
+              --notes "Automated PFX bundle for $DOMAIN" \
+              --latest=false
+          fi
 
       - name: Commit certificate changes
         run: |

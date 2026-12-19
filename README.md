@@ -9,7 +9,7 @@ The two hostnames have separate jobs:
 | `valoutils-localhost.windowsed.me` | Certificate hostname — the app serves local TLS on it | `A` record → `127.0.0.1`, **DNS only** (grey cloud), no `AAAA` |
 | `valoutils-tools.windowsed.me` | GitHub Pages custom domain — dashboard, status JSON, PFX download | points at GitHub Pages (keep as is) |
 
-Certificates are always issued through **Cloudflare DNS-01** — never HTTP-01 — because the certificate hostname resolves to `127.0.0.1`, which no HTTP challenge server could reach. A daily GitHub Actions workflow checks the current certificate, renews it through Let's Encrypt when it enters the 30-day renewal window, generates an empty-password PFX, and publishes the public certificate and live status to GitHub Pages.
+Certificates are always issued through **Cloudflare DNS-01** — never HTTP-01 — because the certificate hostname resolves to `127.0.0.1`, which no HTTP challenge server could reach. A weekly GitHub Actions workflow checks the current certificate, renews it through Let's Encrypt when it enters the 30-day renewal window, generates an empty-password PFX, and publishes the public certificate and live status to GitHub Pages.
 
 ## DNS setup
 
@@ -47,7 +47,7 @@ Renewal is never unconditional: a certificate with more than 30 days left is lef
 ## Architecture
 
 ```text
-.github/workflows/certificate.yml   daily automation (schedule + manual dispatch)
+.github/workflows/certificate.yml   weekly automation (schedule + manual dispatch)
 .secrets/cloudflare.ini             local Cloudflare token (gitignored, you create it)
 letsencrypt/                        local Certbot state: config/, work/, logs/ (gitignored)
 pfx-output/                         local PFX output (gitignored)
@@ -64,8 +64,8 @@ tests/                              offline test suite (fake Certbot, no network
 
 - **Repo-relative storage.** All Certbot state lives in `letsencrypt/{config,work,logs}` inside the repository, resolved from the script location — the current working directory never matters.
 - **CI reissues instead of persisting private ACME state.** Runners are ephemeral and storing unencrypted private keys in Git is not acceptable, so CI keeps no Certbot state at all: the committed `docs/certificate.pem` (public only) is the persistent state, and a due renewal is simply a fresh DNS-01 issuance. This is the simplest secure option; no encrypted state blobs to rotate or recover.
-- **`cert-status.json` is deployed, not committed.** The workflow regenerates the status on every run and ships it to Pages inside the deployment artifact. Git history only records meaningful certificate changes (issuances/renewals), not a daily `last_checked` churn commit.
-- **The PFX is published but never committed.** The workflow includes the PFX in the GitHub Pages deployment (gitignored, so it never enters repository history) so the ValoUtils app can download it from a stable URL. Between renewals, CI restores the previously published PFX from that URL and republishes it; a missing or invalid published PFX forces a renewal, because producing a PFX requires the private key, which CI only has right after an issuance.
+- **`cert-status.json` is deployed, not committed.** The workflow regenerates the status on every run and ships it to Pages inside the deployment artifact. Git history only records meaningful certificate changes (issuances/renewals), not a weekly `last_checked` churn commit.
+- **The PFX is published but never committed.** The workflow includes the PFX in the GitHub Pages deployment (gitignored, so it never enters repository history) so the ValoUtils app can download it from a stable URL. Between renewals, CI restores the previously published PFX from the `pfx-latest` GitHub Release asset and republishes it; a missing or invalid PFX forces a renewal, because producing a PFX requires the private key, which CI only has right after an issuance.
 
 ## Local prerequisites
 
@@ -129,7 +129,7 @@ bash tests/run.sh               # offline test suite
 
 ### Automatic renewal
 
-The workflow runs daily at 04:23 UTC (`cron: "23 4 * * *"`). Each run re-generates the status, renews only when the certificate is missing, broken, expired, or within 30 days of expiry, commits the public certificate only if it changed, and deploys Pages (including the fresh status) even when the check merely confirms the certificate is fine.
+The workflow runs weekly on Mondays at 04:23 UTC (`cron: "23 4 * * 1"`). Each run re-generates the status, renews only when the certificate is missing, broken, expired, or within 30 days of expiry, commits the public certificate only if it changed, and deploys Pages (including the fresh status) even when the check merely confirms the certificate is fine.
 
 ### Manual renewal / check
 
