@@ -6,9 +6,9 @@ const STATE_LABELS = Object.freeze({
 });
 
 const STATE_MESSAGES = Object.freeze({
-  valid: "The certificate is active and does not require renewal.",
-  "renewal-soon": "The certificate has reached the renewal window.",
-  expired: "The certificate is no longer valid.",
+  valid: "Active certificate — next automatic renewal opens 30 days before expiry.",
+  "renewal-soon": "Inside the 30-day renewal window — scheduled for renewal on the next run.",
+  expired: "This certificate is no longer valid and needs renewal.",
   error: "The latest automated certificate check failed.",
 });
 
@@ -116,7 +116,8 @@ export function statusViewModel(data, error = null) {
 function renderLifecycle(model, data) {
   const section = document.querySelector("#lifecycle");
   const fill = section?.querySelector("[data-lifecycle-fill]");
-  const caption = section?.querySelector("[data-lifecycle-caption]");
+  const needle = section?.querySelector("[data-lifecycle-needle]");
+  const caption = document.querySelector("[data-lifecycle-caption]");
   const start = section?.querySelector("[data-lifecycle-start]");
   const end = section?.querySelector("[data-lifecycle-end]");
 
@@ -128,25 +129,28 @@ function renderLifecycle(model, data) {
 
   if (model.lifePercent === null) {
     fill.style.transform = "scaleX(0)";
+    if (needle) {
+      needle.style.transform = "translateX(0%)";
+    }
     caption.textContent = "Remaining lifetime is unavailable.";
   } else {
     fill.style.transform = `scaleX(${model.lifePercent / 100})`;
-    const days = Number.isFinite(data?.days_remaining) ? data.days_remaining : null;
-    caption.textContent =
-      days === null
-        ? `${model.lifePercent}% of the certificate lifetime remaining.`
-        : `${days} days remaining — ${model.lifePercent}% of the certificate lifetime.`;
+    if (needle) {
+      const elapsed = Math.min(99.5, Math.max(0, 100 - model.lifePercent));
+      needle.style.transform = `translateX(${elapsed}%)`;
+    }
+    caption.textContent = `${model.lifePercent}% of lifetime remaining`;
   }
 
   const startLabel = formatShortTaipei(data?.valid_from);
   const endLabel = formatShortTaipei(data?.valid_until);
-  start.textContent = startLabel ?? "Not available";
-  end.textContent = endLabel ?? "Not available";
+  start.textContent = startLabel ? `Issued ${startLabel}` : "Not available";
+  end.textContent = endLabel ? `Expires ${endLabel}` : "Not available";
 }
 
 function render(model, data) {
   const status = document.querySelector("#status");
-  status.className = `status-badge status--${model.state}`;
+  status.className = `status-line status--${model.state}`;
   status.querySelector("[data-status-label]").textContent = model.label;
   document.querySelector("#status-message").textContent = model.message;
   document.body.dataset.state = model.state;

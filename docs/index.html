@@ -16,42 +16,41 @@
         } catch {}
       })();
     </script>
-    <link rel="stylesheet" href="./style.css">
-    <script type="module" src="./script.js"></script>
+    <link rel="stylesheet" href="./style.css?v=3">
+    <script type="module" src="./script.js?v=3"></script>
   </head>
   <body>
-    <main class="shell">
-      <header class="site-header">
+    <main class="sheet">
+      <header class="topbar">
         <a class="brand" href="./" aria-label="ValoUtils certificate status home">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
-            <path d="M12 2.5 20 6v5.7c0 4.8-3.3 8.7-8 9.8-4.7-1.1-8-5-8-9.8V6l8-3.5Z" fill="none" stroke="currentColor" stroke-width="1.75"/>
-            <path d="m8.6 12.1 2.1 2.1 4.8-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
+            <path d="M12 2.5 20 6v5.7c0 4.8-3.3 8.7-8 9.8-4.7-1.1-8-5-8-9.8V6l8-3.5Z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <path d="m8.6 12.1 2.1 2.1 4.8-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/>
           </svg>
-          <span class="brand-name">ValoUtils</span>
-          <span class="brand-sep" aria-hidden="true">/</span>
-          <span class="brand-sub">TLS Status</span>
+          <span>ValoUtils</span>
+          <span class="brand-meta">TLS certificate</span>
         </a>
         <button
           type="button"
-          class="theme-toggle"
+          class="theme-btn"
           data-theme-toggle
           aria-label="Switch color theme"
         >
-          <svg class="icon-sun" aria-hidden="true" viewBox="0 0 20 20" width="16" height="16">
-            <circle cx="10" cy="10" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
-            <path d="M10 2.5v2m0 11v2m7.5-7.5h-2m-11 0h-2m12.8-5.3-1.4 1.4M6.1 13.9l-1.4 1.4m10.6 0-1.4-1.4M6.1 6.1 4.7 4.7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6"/>
+          <svg class="icon-sun" aria-hidden="true" viewBox="0 0 20 20" width="15" height="15">
+            <circle cx="10" cy="10" r="3.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M10 2.5v2m0 11v2m7.5-7.5h-2m-11 0h-2m12.8-5.3-1.4 1.4M6.1 13.9l-1.4 1.4m10.6 0-1.4-1.4M6.1 6.1 4.7 4.7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/>
           </svg>
-          <svg class="icon-moon" aria-hidden="true" viewBox="0 0 20 20" width="16" height="16">
-            <path d="M15.8 12.3A6.5 6.5 0 0 1 7.7 4.2a6.5 6.5 0 1 0 8.1 8.1Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6"/>
+          <svg class="icon-moon" aria-hidden="true" viewBox="0 0 20 20" width="15" height="15">
+            <path d="M15.8 12.3A6.5 6.5 0 0 1 7.7 4.2a6.5 6.5 0 1 0 8.1 8.1Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/>
           </svg>
           <span data-theme-label>Theme</span>
         </button>
       </header>
 
-      <section class="status-panel" aria-labelledby="page-title">
-        <div class="hero">
-          <div class="hero-main">
-            <div id="status" class="status-badge status--error" aria-live="polite">
+      <section class="readout" aria-labelledby="page-title">
+        <div class="readout-top">
+          <div class="readout-identity">
+            <div id="status" class="status-line status--error" aria-live="polite">
               <span class="status-dot" aria-hidden="true"></span>
               <span data-status-label>Loading</span>
             </div>
@@ -59,116 +58,108 @@
             <p id="status-message" class="summary">Loading the latest certificate check.</p>
           </div>
 
-          <div class="metric-box">
-            <span class="metric-label">Remaining</span>
-            <span id="days-remaining" class="metric-value">—</span>
+          <div class="days-figure">
+            <span id="days-remaining" class="days-value">—</span>
+            <span data-lifecycle-caption class="days-caption">Remaining lifetime is unavailable.</span>
           </div>
         </div>
 
-        <section id="lifecycle" class="lifecycle" aria-label="Certificate lifetime" data-state="error">
-          <div class="lifecycle-track">
+        <section id="lifecycle" class="ruler" aria-label="Certificate lifetime" data-state="error">
+          <div class="ruler-track">
+            <div class="lifecycle-threshold ruler-zone" title="30-day renewal window"></div>
             <div data-lifecycle-fill class="lifecycle-fill" style="transform: scaleX(0)"></div>
-            <button type="button" class="lifecycle-threshold" aria-label="30-day renewal threshold">
-              <span class="tooltip" role="tooltip">30-day renewal window</span>
-            </button>
+            <div data-lifecycle-needle class="ruler-needle-wrap" style="transform: translateX(0%)">
+              <span class="ruler-needle" aria-hidden="true"></span>
+            </div>
           </div>
-          <div class="lifecycle-caption">
+          <div class="ruler-ticks">
             <span data-lifecycle-start>Not available</span>
-            <span data-lifecycle-caption>Remaining lifetime is unavailable.</span>
+            <span class="ruler-tick-zone">Renewal window · 30d</span>
             <span data-lifecycle-end>Not available</span>
           </div>
         </section>
 
         <div class="actions">
-          <a class="action-btn action-btn--primary" href="./valoutils/localhost.pfx" download data-pfx-link hidden>
-            <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16">
-              <path d="M10 3v9m0 0 3.5-3.5M10 12 6.5 8.5M4 15.5h12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/>
-            </svg>
+          <a class="btn btn--primary" href="./valoutils/localhost.pfx" download data-pfx-link hidden>
             Download PFX
           </a>
-          <a class="action-btn action-btn--secondary" href="./certificate.pem" download>
-            <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16">
-              <path d="M10 3v9m0 0 3.5-3.5M10 12 6.5 8.5M4 15.5h12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/>
-            </svg>
-            Download PEM
+          <a class="btn btn--secondary" href="./certificate.pem" download>
+            Download public chain (.pem)
           </a>
-          <div class="command-pill" data-pfx-command hidden>
-            <code data-curl-command>curl -fsSL -o localhost.pfx https://valoutils-tools.windowsed.me/valoutils/localhost.pfx</code>
-            <button type="button" class="copy-btn" data-copy-target="curl" aria-label="Copy curl command">
-              <span class="icon-swap" aria-hidden="true">
-                <svg class="icon-current" viewBox="0 0 16 16" width="13" height="13">
-                  <rect x="5" y="5" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/>
-                  <path d="M3 10.5V3.5A1.5 1.5 0 0 1 4.5 2h7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"/>
-                </svg>
-                <svg class="icon-next" viewBox="0 0 16 16" width="13" height="13">
-                  <path d="m3.5 8.5 3 3 6-6.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/>
-                </svg>
-              </span>
-              <span class="copy-label-stack">
-                <span class="label-current">Copy</span>
-                <span class="label-next" aria-hidden="true">Copied</span>
-              </span>
-            </button>
-          </div>
+        </div>
+
+        <div class="cmd-bar" data-pfx-command hidden>
+          <code data-curl-command>curl -fsSL -o localhost.pfx https://valoutils-tools.windowsed.me/valoutils/localhost.pfx</code>
+          <button type="button" class="copy-btn" data-copy-target="curl" aria-label="Copy curl command">
+            <span class="icon-swap" aria-hidden="true">
+              <svg class="cur" viewBox="0 0 16 16" width="13" height="13">
+                <rect x="5" y="5" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/>
+                <path d="M3 10.5V3.5A1.5 1.5 0 0 1 4.5 2h7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"/>
+              </svg>
+              <svg class="next" viewBox="0 0 16 16" width="13" height="13">
+                <path d="m3.5 8.5 3 3 6-6.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/>
+              </svg>
+            </span>
+            <span class="label-swap">
+              <span class="cur">Copy</span>
+              <span class="next" aria-hidden="true">Copied</span>
+            </span>
+          </button>
         </div>
       </section>
 
-      <section class="details" aria-labelledby="details-title">
-        <div class="section-heading">
-          <h2 id="details-title">Certificate specification</h2>
-          <span class="section-meta">90-day Let's Encrypt · 30-day renewal threshold</span>
-        </div>
-
-        <dl class="spec-ledger">
-          <div class="spec-row">
+      <section class="spec-section" aria-labelledby="details-title">
+        <h2 id="details-title" class="spec-heading">Certificate details</h2>
+        <dl class="ledger">
+          <div class="ledger-row">
             <dt>Domain</dt>
             <dd id="domain" class="mono">Loading</dd>
           </div>
-          <div class="spec-row">
+          <div class="ledger-row">
             <dt>Issuer</dt>
             <dd id="issuer">Loading</dd>
           </div>
-          <div class="spec-row">
+          <div class="ledger-row">
             <dt>Key algorithm</dt>
             <dd id="key-algorithm" class="mono">Loading</dd>
           </div>
-          <div class="spec-row">
+          <div class="ledger-row">
             <dt>Valid from</dt>
             <dd id="valid-from" class="tabular">Loading</dd>
           </div>
-          <div class="spec-row">
+          <div class="ledger-row">
             <dt>Expires</dt>
             <dd id="expires" class="tabular">Loading</dd>
           </div>
-          <div class="spec-row">
+          <div class="ledger-row">
             <dt>Last checked</dt>
             <dd id="last-checked" class="tabular">Loading</dd>
           </div>
-          <div class="spec-row">
+          <div class="ledger-row">
             <dt>Last successful renewal</dt>
             <dd id="last-renewal" class="tabular">Loading</dd>
           </div>
-          <div class="spec-row spec-row--full">
+          <div class="ledger-row">
             <dt>Subject alternative names</dt>
             <dd id="san" class="mono">Loading</dd>
           </div>
-          <div class="spec-row spec-row--full">
+          <div class="ledger-row">
             <dt>SHA-256 fingerprint</dt>
-            <dd class="fingerprint-wrap">
-              <span id="fingerprint" class="fingerprint">Loading</span>
+            <dd class="fp-row">
+              <span id="fingerprint" class="fp-text">Loading</span>
               <button type="button" class="copy-btn" data-copy-target="fingerprint" aria-label="Copy SHA-256 fingerprint">
                 <span class="icon-swap" aria-hidden="true">
-                  <svg class="icon-current" viewBox="0 0 16 16" width="13" height="13">
+                  <svg class="cur" viewBox="0 0 16 16" width="13" height="13">
                     <rect x="5" y="5" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/>
                     <path d="M3 10.5V3.5A1.5 1.5 0 0 1 4.5 2h7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"/>
                   </svg>
-                  <svg class="icon-next" viewBox="0 0 16 16" width="13" height="13">
+                  <svg class="next" viewBox="0 0 16 16" width="13" height="13">
                     <path d="m3.5 8.5 3 3 6-6.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/>
                   </svg>
                 </span>
-                <span class="copy-label-stack">
-                  <span class="label-current">Copy</span>
-                  <span class="label-next" aria-hidden="true">Copied</span>
+                <span class="label-swap">
+                  <span class="cur">Copy</span>
+                  <span class="next" aria-hidden="true">Copied</span>
                 </span>
               </button>
             </dd>
@@ -177,9 +168,8 @@
       </section>
 
       <footer>
-        <span>Automated weekly with GitHub Actions</span>
-        <span aria-hidden="true">·</span>
-        <span>Times shown in Asia/Taipei (UTC+8)</span>
+        <span>Automated weekly via GitHub Actions</span>
+        <span>Asia/Taipei (UTC+8)</span>
       </footer>
     </main>
   </body>
