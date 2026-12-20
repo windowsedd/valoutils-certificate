@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 import {
+  formatRelativeTime,
   formatTaipei,
   lifePercentRemaining,
   statusViewModel,
@@ -26,6 +27,16 @@ test("formats UTC timestamps for Asia Taipei", () => {
   assert.match(formatTaipei("2026-08-10T04:40:00Z"), /UTC\+8/);
   assert.equal(formatTaipei(""), "Not available");
   assert.equal(formatTaipei("invalid"), "Not available");
+});
+
+test("formats relative time since and until timestamps", () => {
+  const now = Date.parse("2026-12-20T12:00:00Z");
+  assert.equal(formatRelativeTime("2026-12-20T11:59:40Z", now), "just now");
+  assert.equal(formatRelativeTime("2026-12-20T10:00:00Z", now), "2 hours ago");
+  assert.equal(formatRelativeTime("2026-12-18T12:00:00Z", now), "2 days ago");
+  assert.equal(formatRelativeTime("2027-01-04T12:00:00Z", now), "in 15 days");
+  assert.equal(formatRelativeTime("", now), "");
+  assert.equal(formatRelativeTime("bogus", now), "");
 });
 
 test("normalizes missing fields without hiding zero days", () => {

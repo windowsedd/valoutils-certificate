@@ -16,8 +16,8 @@
         } catch {}
       })();
     </script>
-    <link rel="stylesheet" href="./style.css?v=3">
-    <script type="module" src="./script.js?v=3"></script>
+    <link rel="stylesheet" href="./style.css?v=4">
+    <script type="module" src="./script.js?v=4"></script>
   </head>
   <body>
     <main class="sheet">
@@ -125,19 +125,31 @@
           </div>
           <div class="ledger-row">
             <dt>Valid from</dt>
-            <dd id="valid-from" class="tabular">Loading</dd>
+            <dd class="tabular date-cell">
+              <span id="valid-from">Loading</span>
+              <span class="date-since" data-since="validFrom" hidden></span>
+            </dd>
           </div>
           <div class="ledger-row">
             <dt>Expires</dt>
-            <dd id="expires" class="tabular">Loading</dd>
+            <dd class="tabular date-cell">
+              <span id="expires">Loading</span>
+              <span class="date-since" data-since="expires" hidden></span>
+            </dd>
           </div>
           <div class="ledger-row">
             <dt>Last checked</dt>
-            <dd id="last-checked" class="tabular">Loading</dd>
+            <dd class="tabular date-cell">
+              <span id="last-checked">Loading</span>
+              <span class="date-since" data-since="lastChecked" hidden></span>
+            </dd>
           </div>
           <div class="ledger-row">
             <dt>Last successful renewal</dt>
-            <dd id="last-renewal" class="tabular">Loading</dd>
+            <dd class="tabular date-cell">
+              <span id="last-renewal">Loading</span>
+              <span class="date-since" data-since="lastRenewal" hidden></span>
+            </dd>
           </div>
           <div class="ledger-row">
             <dt>Subject alternative names</dt>

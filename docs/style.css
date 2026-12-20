@@ -516,6 +516,18 @@ dd {
   font-variant-numeric: tabular-nums;
 }
 
+.date-cell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.date-since {
+  color: var(--muted);
+  font-size: 13px;
+}
+
 .fp-row {
   display: flex;
   align-items: center;

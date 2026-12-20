@@ -40,6 +40,37 @@ export function formatTaipei(iso) {
   return formatted.replace("GMT+8", "UTC+8");
 }
 
+export function formatRelativeTime(iso, nowMs = Date.now()) {
+  if (!iso) {
+    return "";
+  }
+  const ts = Date.parse(iso);
+  if (Number.isNaN(ts)) {
+    return "";
+  }
+  const diffSeconds = Math.round((ts - nowMs) / 1000);
+  const absSeconds = Math.abs(diffSeconds);
+  if (absSeconds < 45) {
+    return "just now";
+  }
+
+  const units = [
+    ["year", 365 * 86400],
+    ["month", 30 * 86400],
+    ["day", 86400],
+    ["hour", 3600],
+    ["minute", 60],
+  ];
+  for (const [unit, size] of units) {
+    if (absSeconds >= size) {
+      const value = Math.round(absSeconds / size);
+      const label = value === 1 ? unit : `${unit}s`;
+      return diffSeconds < 0 ? `${value} ${label} ago` : `in ${value} ${label}`;
+    }
+  }
+  return "just now";
+}
+
 function formatShortTaipei(iso) {
   if (!iso || Number.isNaN(Date.parse(iso))) {
     return null;
@@ -68,7 +99,7 @@ export function lifePercentRemaining(data, nowMs = Date.now()) {
   return Math.min(100, Math.max(0, percent));
 }
 
-export function statusViewModel(data, error = null) {
+export function statusViewModel(data, error = null, nowMs = Date.now()) {
   if (error || !data || typeof data !== "object") {
     return {
       state: "error",
@@ -87,6 +118,12 @@ export function statusViewModel(data, error = null) {
         lastChecked: "Not available",
         lastRenewal: "Not available",
       },
+      relative: {
+        validFrom: "",
+        expires: "",
+        lastChecked: "",
+        lastRenewal: "",
+      },
     };
   }
 
@@ -97,7 +134,7 @@ export function statusViewModel(data, error = null) {
     state,
     label: STATE_LABELS[state],
     message: STATE_MESSAGES[state],
-    lifePercent: lifePercentRemaining(data),
+    lifePercent: lifePercentRemaining(data, nowMs),
     fields: {
       domain: displayValue(data.domain),
       issuer: displayValue(data.issuer),
@@ -109,6 +146,12 @@ export function statusViewModel(data, error = null) {
       fingerprint: displayValue(data.fingerprint_sha256),
       lastChecked: formatTaipei(data.last_checked),
       lastRenewal: formatTaipei(data.last_renewal),
+    },
+    relative: {
+      validFrom: formatRelativeTime(data.valid_from, nowMs),
+      expires: formatRelativeTime(data.valid_until, nowMs),
+      lastChecked: formatRelativeTime(data.last_checked, nowMs),
+      lastRenewal: formatRelativeTime(data.last_renewal, nowMs),
     },
   };
 }
@@ -170,6 +213,15 @@ function render(model, data) {
 
   for (const [id, value] of Object.entries(fields)) {
     document.getElementById(id).textContent = value;
+  }
+
+  for (const [key, rel] of Object.entries(model.relative ?? {})) {
+    const el = document.querySelector(`[data-since="${key}"]`);
+    if (!el) {
+      continue;
+    }
+    el.textContent = rel;
+    el.hidden = !rel;
   }
 
   renderLifecycle(model, data);
